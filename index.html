@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogNest i18n — Multilingual UI for LogNest</title>
+  <meta name="description" content="LogNest now speaks your language. Full UI internationalization in English, Chinese (Simplified), Japanese, Korean, German, and French. Local-first, privacy-safe developer log analysis." />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #090d13;
+      --surface:  #0e1218;
+      --surface2: #141920;
+      --border:   #1c2128;
+      --border2:  #2d333b;
+      --text:     #e6edf3;
+      --muted:    #8b949e;
+      --dim:      #484f58;
+      --blue:     #58a6ff;
+      --green:    #3fb950;
+      --purple:   #d2a8ff;
+      --orange:   #ffb86c;
+      --red:      #f85149;
+      --accent:   #58a6ff;
+      --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(99,110,123,0.13) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--mono); font-size: 0.85em; background: rgba(88,166,255,0.07); border: 1px solid var(--border2); padding: 1px 6px; border-radius: 4px; color: var(--blue); }
+    pre { font-family: var(--mono); font-size: 13px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; overflow-x: auto; line-height: 1.75; color: var(--text); margin: 0; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 88px 0; }
+    section + section { border-top: 1px solid var(--border); }
+
+    /* ── Nav ── */
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(9,13,19,0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); padding: 12px 0; }
+    .nav-inner { max-width: 1060px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-logo { font-family: var(--mono); font-size: 17px; font-weight: 700; letter-spacing: 3px; flex-shrink: 0; background: linear-gradient(90deg, #79b8ff, #58a6ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .nav-badge { background: var(--blue); color: #090d13; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 9px; letter-spacing: .5px; font-family: var(--mono); -webkit-text-fill-color: #090d13; }
+    .nav-links { display: flex; gap: 16px; flex-wrap: nowrap; align-items: center; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { color: var(--muted); font-size: 12.5px; font-weight: 500; transition: color 0.15s; white-space: nowrap; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-cta { background: var(--blue) !important; color: #090d13 !important; padding: 7px 14px; border-radius: 6px; font-weight: 700; font-size: 12.5px; -webkit-text-fill-color: #090d13 !important; transition: all 0.2s !important; }
+    .nav-cta:hover { background: #79b8ff !important; box-shadow: 0 0 18px rgba(88,166,255,0.4) !important; text-decoration: none !important; }
+
+    /* ── Hero ── */
+    .hero { padding: 108px 0 84px; text-align: center; background: radial-gradient(ellipse 100% 55% at 50% -5%, rgba(88,166,255,0.07), transparent), radial-gradient(ellipse 50% 35% at 15% 85%, rgba(210,168,255,0.04), transparent); }
+    .hero-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 16px; background: rgba(63,185,80,0.07); border: 1px solid rgba(63,185,80,0.28); border-radius: 20px; color: var(--green); font-size: 12px; font-weight: 600; margin-bottom: 28px; letter-spacing: 0.3px; }
+    .hero-badge-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: pulse-green 2.5s ease-in-out infinite; flex-shrink: 0; }
+    @keyframes pulse-green { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.35;transform:scale(0.75)} }
+    .hero h1 { font-size: clamp(38px, 6.5vw, 64px); font-weight: 900; color: #fff; line-height: 1.08; margin-bottom: 22px; letter-spacing: -2px; }
+    .hero h1 .grad { background: linear-gradient(130deg, #79b8ff 0%, #58a6ff 45%, #c9a9ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero p { font-size: 17px; color: var(--muted); max-width: 540px; margin: 0 auto 36px; line-height: 1.7; }
+    .hero-flags { font-size: 2rem; letter-spacing: 6px; margin-bottom: 32px; }
+    .hero-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary { padding: 13px 28px; background: var(--blue); color: #090d13; border-radius: 8px; font-weight: 700; font-size: 15px; transition: all 0.2s; }
+    .btn-primary:hover { background: #79b8ff; box-shadow: 0 0 28px rgba(88,166,255,0.5); transform: translateY(-1px); text-decoration: none; }
+    .btn-outline { padding: 13px 28px; border: 1px solid var(--border2); color: var(--text); border-radius: 8px; font-size: 15px; font-weight: 500; background: rgba(255,255,255,0.02); transition: all 0.2s; }
+    .btn-outline:hover { background: var(--surface2); border-color: rgba(88,166,255,0.5); transform: translateY(-1px); text-decoration: none; }
+    .hero-meta { margin-top: 20px; font-size: 13px; color: var(--dim); display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; font-weight: 500; }
+    .hero-meta span::before { content: '✓ '; color: var(--green); }
+
+    /* ── Section headings ── */
+    .section-label { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; color: var(--blue); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px; }
+    .section-label::before { content: ''; display: inline-block; width: 18px; height: 2px; background: var(--blue); border-radius: 2px; opacity: 0.7; }
+    .section-title { font-size: clamp(24px, 4vw, 36px); font-weight: 800; color: #fff; margin-bottom: 14px; letter-spacing: -0.5px; line-height: 1.2; }
+    .section-sub { font-size: 15px; color: var(--muted); max-width: 520px; line-height: 1.65; }
+    .section-head { margin-bottom: 48px; }
+
+    /* ── Lang strip ── */
+    .lang-strip { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 20px 0; }
+    .lang-strip-inner { max-width: 1060px; margin: 0 auto; padding: 0 24px; display: flex; justify-content: center; align-items: center; gap: 36px; flex-wrap: wrap; }
+    .lang-item { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 14px; font-weight: 500; }
+    .lang-flag { font-size: 1.5rem; }
+
+    /* ── Locale table ── */
+    .locale-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 32px; }
+    .locale-table th { text-align: left; padding: 11px 16px; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border2); }
+    .locale-table td { padding: 13px 16px; border-bottom: 1px solid var(--border); }
+    .locale-table tr:last-child td { border-bottom: none; }
+    .locale-table tr:hover td { background: rgba(88,166,255,0.03); }
+    .badge-complete { background: rgba(63,185,80,0.12); border: 1px solid rgba(63,185,80,0.35); color: var(--green); font-size: 11px; padding: 2px 9px; border-radius: 9px; font-weight: 600; }
+
+    /* ── Features grid ── */
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 700px) { .features-grid { grid-template-columns: 1fr; } }
+    .feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; position: relative; overflow: hidden; }
+    .feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent 0%, var(--blue) 50%, transparent 100%); opacity: 0; transition: opacity 0.25s; }
+    .feature-card:hover { border-color: rgba(88,166,255,0.35); box-shadow: 0 0 28px rgba(88,166,255,0.07), 0 8px 24px rgba(0,0,0,0.3); transform: translateY(-3px); }
+    .feature-card:hover::before { opacity: 0.6; }
+    .feature-icon { font-size: 26px; margin-bottom: 12px; }
+    .feature-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .feature-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+    /* ── Pricing ── */
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
+    @media (max-width: 760px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .plan-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; transition: border-color 0.2s, transform 0.2s; }
+    .plan-card.featured { border-color: rgba(88,166,255,0.5); background: rgba(88,166,255,0.04); }
+    .plan-card:hover { transform: translateY(-4px); border-color: rgba(88,166,255,0.4); }
+    .plan-name { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 12px; }
+    .plan-price { font-size: 36px; font-weight: 900; color: #fff; letter-spacing: -1px; line-height: 1; margin-bottom: 4px; }
+    .plan-price span { font-size: 16px; font-weight: 500; color: var(--muted); vertical-align: top; margin-top: 6px; display: inline-block; }
+    .plan-desc { font-size: 13px; color: var(--muted); margin-bottom: 24px; margin-top: 8px; line-height: 1.5; }
+    .plan-divider { height: 1px; background: var(--border); margin-bottom: 20px; }
+    .plan-features { list-style: none; flex: 1; margin-bottom: 28px; }
+    .plan-features li { font-size: 13px; color: var(--muted); padding: 5px 0; display: flex; align-items: flex-start; gap: 8px; }
+    .plan-features li::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+    .plan-btn { display: block; text-align: center; padding: 11px 20px; border-radius: 8px; font-weight: 700; font-size: 14px; transition: all 0.2s; }
+    .plan-btn-primary { background: var(--blue); color: #090d13; }
+    .plan-btn-primary:hover { background: #79b8ff; box-shadow: 0 0 20px rgba(88,166,255,0.4); text-decoration: none; }
+    .plan-btn-outline { border: 1px solid var(--border2); color: var(--text); background: transparent; }
+    .plan-btn-outline:hover { border-color: rgba(88,166,255,0.5); background: rgba(88,166,255,0.04); text-decoration: none; }
+
+    /* ── Steps ── */
+    .steps { display: flex; flex-direction: column; gap: 24px; margin-top: 40px; }
+    .step { display: flex; gap: 20px; align-items: flex-start; }
+    .step-num { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: rgba(88,166,255,0.12); border: 1px solid rgba(88,166,255,0.35); color: var(--blue); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .step-body h3 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+    .step-body p { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+
+    /* ── FAQ ── */
+    .faq-list { display: flex; flex-direction: column; gap: 0; margin-top: 40px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .faq-q { padding: 18px 24px; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.15s; border-bottom: 1px solid var(--border); user-select: none; }
+    .faq-q:last-of-type { border-bottom: none; }
+    .faq-q:hover { background: rgba(88,166,255,0.04); }
+    .faq-q.open { color: var(--blue); }
+    .faq-q::after { content: '+'; font-size: 18px; font-weight: 300; color: var(--dim); transition: transform 0.2s; }
+    .faq-q.open::after { transform: rotate(45deg); color: var(--blue); }
+    .faq-a { display: none; padding: 0 24px 18px; font-size: 13.5px; color: var(--muted); line-height: 1.7; border-bottom: 1px solid var(--border); background: rgba(88,166,255,0.02); }
+    .faq-a.open { display: block; }
+    .faq-a:last-child { border-bottom: none; }
+
+    /* ── CTA band ── */
+    .cta-band { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 72px 0; text-align: center; }
+    .cta-band h2 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; color: #fff; margin-bottom: 14px; }
+    .cta-band p { color: var(--muted); margin-bottom: 32px; font-size: 15px; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* ── Footer ── */
+    footer { padding: 40px 0 32px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+
+<!-- ── Nav ── -->
+<nav>
+  <div class="nav-inner">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="nav-logo">LOGNEST</div>
+      <span class="nav-badge">i18n</span>
+    </div>
+    <div class="nav-links">
+      <a href="#languages">Languages</a>
+      <a href="#features">Features</a>
+      <a href="#setup">Setup</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://aditya-mcis.github.io/lognest-releases/" target="_blank">Main Site</a>
+      <a href="#pricing" class="nav-cta">Buy License</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge"><span class="hero-badge-dot"></span>Multilingual Release · 6 Languages · Local-first</div>
+    <h1>LogNest now speaks<br/><span class="grad">your language.</span></h1>
+    <p>Full UI internationalization across 6 languages. Local-first log analysis — now accessible to developers worldwide without changing a line of your logging code.</p>
+    <div class="hero-flags">🇬🇧 🇨🇳 🇯🇵 🇰🇷 🇩🇪 🇫🇷</div>
+    <div class="hero-buttons">
+      <a href="#pricing" class="btn-primary">Get LogNest i18n</a>
+      <a href="https://github.com/Yuli-Developer/lognest-i18n" target="_blank" class="btn-outline">View on GitHub</a>
+    </div>
+    <div class="hero-meta">
+      <span>6 languages, 94 keys each</span>
+      <span>Auto language detection</span>
+      <span>Zero runtime overhead</span>
+      <span>Works with all LogNest tiers</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── Lang strip ── -->
+<div class="lang-strip">
+  <div class="lang-strip-inner">
+    <div class="lang-item"><span class="lang-flag">🇬🇧</span> English</div>
+    <div class="lang-item"><span class="lang-flag">🇨🇳</span> 中文 (简体)</div>
+    <div class="lang-item"><span class="lang-flag">🇯🇵</span> 日本語</div>
+    <div class="lang-item"><span class="lang-flag">🇰🇷</span> 한국어</div>
+    <div class="lang-item"><span class="lang-flag">🇩🇪</span> Deutsch</div>
+    <div class="lang-item"><span class="lang-flag">🇫🇷</span> Français</div>
+  </div>
+</div>
+
+<!-- ── Language coverage ── -->
+<section id="languages">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-label">Coverage</div>
+      <div class="section-title">94 translation keys, zero gaps</div>
+      <div class="section-sub">Every UI string is translated — navigation, log table, filters, detail panel, alerts, presets, license management, and charts.</div>
+    </div>
+    <table class="locale-table">
+      <thead>
+        <tr>
+          <th>Language</th>
+          <th>Locale Code</th>
+          <th>Keys</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>🇬🇧 English</td><td><code>en</code></td><td>94</td><td><span class="badge-complete">Complete</span></td></tr>
+        <tr><td>🇨🇳 Chinese Simplified</td><td><code>zh-CN</code></td><td>94</td><td><span class="badge-complete">Complete</span></td></tr>
+        <tr><td>🇯🇵 Japanese</td><td><code>ja</code></td><td>94</td><td><span class="badge-complete">Complete</span></td></tr>
+        <tr><td>🇰🇷 Korean</td><td><code>ko</code></td><td>94</td><td><span class="badge-complete">Complete</span></td></tr>
+        <tr><td>🇩🇪 German</td><td><code>de</code></td><td>94</td><td><span class="badge-complete">Complete</span></td></tr>
+        <tr><td>🇫🇷 French</td><td><code>fr</code></td><td>94</td><td><span class="badge-complete">Complete</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── Features ── -->
+<section id="features">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-label">What's included</div>
+      <div class="section-title">Industry-standard i18n, zero runtime cost</div>
+      <div class="section-sub">Built on react-i18next — the most widely used React internationalization library.</div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <div class="feature-title">Auto language detection</div>
+        <div class="feature-desc">Automatically picks up your browser language on first launch. Falls back to English when a locale isn't available.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💾</div>
+        <div class="feature-title">Preference persisted</div>
+        <div class="feature-desc">Language choice is saved to <code>localStorage</code>. Survives page reloads and app restarts with no extra setup.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Zero runtime overhead</div>
+        <div class="feature-desc">All translations are bundled at build time. No network requests for locale files — works fully offline.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔌</div>
+        <div class="feature-title">Works with all integrations</div>
+        <div class="feature-desc">Backend API, Python client, Node.js client, Java client — unchanged. Only the UI is translated.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <div class="feature-title">Interpolation support</div>
+        <div class="feature-desc">Dynamic values like log counts, tier names, and thresholds are correctly interpolated in every language.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧩</div>
+        <div class="feature-title">Easy to extend</div>
+        <div class="feature-desc">Add a new language by dropping a single JSON file in <code>src/i18n/locales/</code> and registering it in <code>index.js</code>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Setup ── -->
+<section id="setup">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-label">Get started</div>
+      <div class="section-title">Up and running in 3 steps</div>
+      <div class="section-sub">Clone the i18n repo, install, and run. Your existing backend and log clients need no changes.</div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Clone the repo</h3>
+          <p><code>git clone https://github.com/Yuli-Developer/lognest-i18n.git</code></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Install and start the frontend</h3>
+          <p><code>cd lognest-i18n/frontend &amp;&amp; npm install &amp;&amp; npm run dev</code> — opens on <code>localhost:3000</code></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Start the LogNest backend</h3>
+          <p>Run the LogNest backend from the <a href="https://github.com/Yuli-Developer/lognest" target="_blank">main repo</a> on <code>localhost:9000</code>. The i18n frontend connects automatically. Activate your license key in Settings.</p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:32px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px;">Run the test suite</div>
+      <pre>bash test.sh</pre>
+      <p style="color:var(--muted);font-size:13px;margin-top:10px;">Checks backend health, frontend reachability, all 6 locale files for completeness, source file existence, and a full production build.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Pricing ── -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-label">Pricing</div>
+      <div class="section-title">One license unlocks everything</div>
+      <div class="section-sub">The i18n frontend works with every LogNest tier. Same license key — just more languages.</div>
+    </div>
+    <div class="pricing-grid">
+
+      <div class="plan-card">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price">$10<span> one-time</span></div>
+        <div class="plan-desc">For individual developers and side projects.</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>All 6 UI languages</li>
+          <li>500,000 logs stored</li>
+          <li>30-day retention</li>
+          <li>CSV / JSON export</li>
+          <li>Filter presets</li>
+          <li>License key activation</li>
+        </ul>
+        <a href="GUMROAD_STARTER_LINK" class="plan-btn plan-btn-outline" target="_blank">Buy Starter — $10</a>
+      </div>
+
+      <div class="plan-card featured">
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">$49<span> one-time</span></div>
+        <div class="plan-desc">For professional developers who need full power.</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>All 6 UI languages</li>
+          <li>1,000,000 logs stored</li>
+          <li>90-day retention</li>
+          <li>Charts &amp; analytics</li>
+          <li>Alert rules</li>
+          <li>CSV / JSON export</li>
+          <li>Filter presets</li>
+        </ul>
+        <a href="GUMROAD_PRO_LINK" class="plan-btn plan-btn-primary" target="_blank">Buy Pro — $49</a>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price">$150<span> one-time</span></div>
+        <div class="plan-desc">For teams that need raw log ingestion and maximum retention.</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>All 6 UI languages</li>
+          <li>Unlimited log ingestion</li>
+          <li>180-day retention</li>
+          <li>Raw log ingestion API</li>
+          <li>Charts &amp; analytics</li>
+          <li>Alert rules</li>
+          <li>CSV / JSON export</li>
+        </ul>
+        <a href="GUMROAD_ENTERPRISE_LINK" class="plan-btn plan-btn-outline" target="_blank">Buy Enterprise — $150</a>
+      </div>
+
+    </div>
+    <p style="text-align:center;margin-top:20px;font-size:13px;color:var(--dim);">Secure checkout via Gumroad · One-time purchase · No subscription</p>
+  </div>
+</section>
+
+<!-- ── FAQ ── -->
+<section id="faq">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-label">FAQ</div>
+      <div class="section-title">Common questions</div>
+    </div>
+    <div class="faq-list">
+      <div class="faq-q" onclick="toggleFaq(this)">Do I need a separate license for the i18n version?</div>
+      <div class="faq-a">No — the i18n frontend uses the same LogNest license key system. Your existing key activates the same tier. If you're buying new, any tier unlocks all 6 languages.</div>
+
+      <div class="faq-q" onclick="toggleFaq(this)">Does my logging code need to change?</div>
+      <div class="faq-a">No. The i18n update only affects the UI. Your Java, Node.js, Python clients, and backend API stay completely unchanged.</div>
+
+      <div class="faq-q" onclick="toggleFaq(this)">Are the log messages themselves translated?</div>
+      <div class="faq-a">No — this release translates the UI labels, buttons, column headers, and tooltips. Log message content is never modified. See <a href="https://github.com/Yuli-Developer/lognest-translate" target="_blank">lognest-translate</a> for log message translation (Phase 2).</div>
+
+      <div class="faq-q" onclick="toggleFaq(this)">Which languages are supported?</div>
+      <div class="faq-a">English (en), Chinese Simplified (zh-CN), Japanese (ja), Korean (ko), German (de), and French (fr). 94 translation keys each, with full coverage of every UI string.</div>
+
+      <div class="faq-q" onclick="toggleFaq(this)">How do I switch languages?</div>
+      <div class="faq-a">Use the language dropdown in the LogNest header. Your selection is saved to <code>localStorage</code> and remembered across sessions.</div>
+
+      <div class="faq-q" onclick="toggleFaq(this)">Can I add more languages?</div>
+      <div class="faq-a">Yes. Drop a new JSON file in <code>frontend/src/i18n/locales/</code> and register it in <code>src/i18n/index.js</code>. No other changes needed.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA band ── -->
+<div class="cta-band">
+  <div class="container">
+    <div class="section-label" style="justify-content:center;">Get LogNest i18n</div>
+    <h2>Start analyzing logs in your language</h2>
+    <p>Local-first, privacy-safe, multilingual. Your logs never leave your machine.</p>
+    <div class="cta-btns">
+      <a href="GUMROAD_STARTER_LINK" class="btn-outline" target="_blank">Starter — $10</a>
+      <a href="GUMROAD_PRO_LINK" class="btn-primary" target="_blank">Pro — $49</a>
+      <a href="GUMROAD_ENTERPRISE_LINK" class="btn-outline" target="_blank">Enterprise — $150</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="container">
+    <p>
+      <strong style="color:var(--blue);font-family:var(--mono)">LogNest i18n</strong>
+      &nbsp;·&nbsp; Multilingual UI for LogNest
+      &nbsp;·&nbsp; <a href="https://aditya-mcis.github.io/lognest-releases/" target="_blank">Main Site</a>
+      &nbsp;·&nbsp; <a href="https://github.com/Yuli-Developer/lognest-i18n" target="_blank">GitHub</a>
+      &nbsp;·&nbsp; <a href="mailto:yuliasergeeva596@gmail.com">Contact</a>
+    </p>
+    <p style="margin-top:8px;">© 2025 LogNest. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+  function toggleFaq(el) {
+    const answer = el.nextElementSibling
+    const isOpen = el.classList.contains('open')
+    document.querySelectorAll('.faq-q').forEach(q => q.classList.remove('open'))
+    document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'))
+    if (!isOpen) {
+      el.classList.add('open')
+      answer.classList.add('open')
+    }
+  }
+</script>
+</body>
+</html>
